@@ -232,7 +232,7 @@ static SETTINGS: [Setting; 13] = [
         label: "Voice Tone",
         group: G_AUDIO,
         kind: SettingKind::Enum,
-        // DJI Mic Mini 2 only; no v1 equivalent.
+        // DJI Mic Mini 2 and 2S only; no v1 equivalent.
         v1_command: None,
         v2_command: 0x0029,
         v2_target: TARGET_TX_ONE,

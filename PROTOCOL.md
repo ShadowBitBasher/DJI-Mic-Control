@@ -12,7 +12,7 @@ The **DJI Mic Mini 2S** receiver (product `0x4015`, firmware 30.01.06.01)
 speaks the same v2 protocol, but its control channel is **interface 4,
 alternate setting 1**, with Bulk IN `0x84` and Bulk OUT `0x04`. Alternate
 setting 0 of that interface has no endpoints. Its transmitters report the
-product name `DJI Mic Mini 2S`.
+product name `DJI Mic Mini 2S` and accept Voice Tone.
 
 Multi-byte integer fields are little-endian unless stated otherwise.
 
@@ -153,7 +153,7 @@ those don't exist on v1 firmware at all.
 | Turn on with camera                   | `0x0020`   | `0x0020`     | receiver    | `0x00` off, `0x01` on             |
 | Plug-free external speaker            | `0x0023`   | `0x0023`     | receiver    | `0x00` off, `0x01` on             |
 | Mic LEDs                              | `0x030a`   | `0x000a`     | broadcast   | `0x00` on, `0x02` off (inverted)  |
-| Voice Tone (**new**, Mic Mini 2 only)  | —          | `0x0029`     | one TX unit | `0x00` Standard, `0x01` Rich, `0x02` Bright |
+| Voice Tone (**new**, Mic Mini 2 / 2S only)  | —          | `0x0029`     | one TX unit | `0x00` Standard, `0x01` Rich, `0x02` Bright |
 
 Notes:
 

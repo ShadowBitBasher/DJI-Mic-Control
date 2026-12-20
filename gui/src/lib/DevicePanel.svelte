@@ -202,7 +202,7 @@
               <div class="unfilled" style="left:{levelPct(tx.level)}%"></div>
             </div>
           </div>
-          {#if tx.product_name === "DJI Mic Mini 2" && status.protocol_version === 2 && settingsById["voice-tone"]}
+          {#if tx.product_name?.startsWith("DJI Mic Mini 2") && status.protocol_version === 2 && settingsById["voice-tone"]}
             <div class="tone">
               <SettingControl
                 setting={settingsById["voice-tone"]}
