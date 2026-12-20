@@ -8,6 +8,12 @@ The DJI Mic Mini is controlled over USB Bulk transfers on **interface 6**
 
 USB identifiers: **vendor `0x2ca3`, product `0x4011`**.
 
+The **DJI Mic Mini 2S** receiver (product `0x4015`, firmware 30.01.06.01)
+speaks the same v2 protocol, but its control channel is **interface 4,
+alternate setting 1**, with Bulk IN `0x84` and Bulk OUT `0x04`. Alternate
+setting 0 of that interface has no endpoints. Its transmitters report the
+product name `DJI Mic Mini 2S`.
+
 Multi-byte integer fields are little-endian unless stated otherwise.
 
 ## Protocol versions

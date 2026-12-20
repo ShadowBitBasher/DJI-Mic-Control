@@ -8,7 +8,7 @@
 
 mod mic_mini;
 
-pub use mic_mini::MicMini;
+pub use mic_mini::{MicMini, MicMini2S};
 
 use crate::packet::{self, Dialect};
 use crate::settings::Setting;
@@ -27,6 +27,12 @@ pub trait DeviceModel: Send + Sync {
     fn usb_ids(&self) -> &'static [(u16, u16)];
     /// Vendor interface number to claim.
     fn interface(&self) -> u8;
+    /// Alternate setting to select on [`interface`](Self::interface) after
+    /// claiming it. Most receivers expose their bulk endpoints in the default
+    /// setting `0`; some (the Mic Mini 2S) only in a later one.
+    fn alt_setting(&self) -> u8 {
+        0
+    }
     /// Interfaces (besides the claimed vendor one) whose kernel driver must be
     /// detached for bulk I/O to work. Keep this minimal so unrelated interfaces
     /// — notably USB Audio — stay bound to their drivers and the device remains
@@ -93,7 +99,7 @@ pub trait DeviceModel: Send + Sync {
 }
 
 /// Every supported model.
-pub const MODELS: &[&dyn DeviceModel] = &[&MicMini];
+pub const MODELS: &[&dyn DeviceModel] = &[&MicMini, &MicMini2S];
 
 /// Find the model matching a USB `(vendor, product)` pair.
 pub fn model_for_usb(vendor: u16, product: u16) -> Option<&'static dyn DeviceModel> {

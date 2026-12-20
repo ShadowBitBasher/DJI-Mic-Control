@@ -126,7 +126,11 @@ impl DeviceManager {
                 for &iface in model.detach_interfaces() {
                     let _ = dev.detach_kernel_driver(iface);
                 }
-                dev.detach_and_claim_interface(model.interface())
+                let iface = dev.detach_and_claim_interface(model.interface())?;
+                if model.alt_setting() != 0 {
+                    iface.set_alt_setting(model.alt_setting())?;
+                }
+                Ok(iface)
             });
 
             match opened {

@@ -37,7 +37,7 @@
   // reports it a moment after connecting, so briefly null there means "not
   // arrived yet," not "never coming" — only v1 firmware (which has no such
   // field at all) or a disconnected slot falls back to the base picture.
-  const TX_PICTOGRAMS = { "DJI Mic Mini 2": "mic-mini-2" };
+  const TX_PICTOGRAMS = { "DJI Mic Mini 2": "mic-mini-2", "DJI Mic Mini 2S": "mic-mini-2" };
   function txPictogram(tx, protocolVersion) {
     if (!tx) return null;
     if (tx.product_name) return `${TX_PICTOGRAMS[tx.product_name] ?? device.pictogram_key}-tx`;

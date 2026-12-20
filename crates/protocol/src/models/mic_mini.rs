@@ -632,6 +632,52 @@ impl DeviceModel for MicMini {
     }
 }
 
+/// The DJI Mic Mini 2S kit (receiver `2ca3:4015`).
+///
+/// It speaks the same v2 protocol and has the same settings as the
+/// [`MicMini`], but its receiver exposes the control channel on interface 4,
+/// alternate setting 1 (bulk IN `0x84`, OUT `0x04`) instead of interface 6.
+/// Interface 5 next to it is an iAP interface for iPhones; leave it alone.
+pub struct MicMini2S;
+
+const MODEL_ID_2S: &str = "dji-mic-mini-2s";
+
+impl DeviceModel for MicMini2S {
+    fn id(&self) -> &'static str {
+        MODEL_ID_2S
+    }
+    fn name(&self) -> &'static str {
+        "DJI Mic Mini 2S"
+    }
+    fn pictogram_key(&self) -> &'static str {
+        "mic-mini"
+    }
+    fn usb_ids(&self) -> &'static [(u16, u16)] {
+        &[(0x2ca3, 0x4015)]
+    }
+    fn interface(&self) -> u8 {
+        4
+    }
+    fn alt_setting(&self) -> u8 {
+        1
+    }
+    fn bulk_in(&self) -> u8 {
+        0x84
+    }
+    fn bulk_out(&self) -> u8 {
+        0x04
+    }
+    fn settings(&self) -> &'static [Setting] {
+        &SETTINGS
+    }
+
+    fn decode(&self, previous: &DeviceStatus, f: &[u8]) -> Option<DeviceStatus> {
+        let mut status = MicMini.decode(previous, f)?;
+        status.model_id = MODEL_ID_2S.to_string();
+        Some(status)
+    }
+}
+
 fn on_off(b: bool) -> String {
     bit(b, "on", "off")
 }
@@ -772,6 +818,24 @@ mod tests {
     fn sample_2tx_v2_distinct_tones() -> Vec<u8> {
         let hex = "557604a65a020000005b0303660003000000002028310c000000000000000000000000000000000000000000030000001c00000002010000001ab82504410078000000000000000000000000000000000000000002020000001ab825048100780000000000000000000000000000000000000000";
         crate::crc::append(hex_body(hex), crate::crc::V2_INIT, crate::crc::V2_RESIDUE)
+    }
+
+    #[test]
+    fn mic_mini_2s_is_its_own_model_on_interface_4_alt_1() {
+        let m = crate::models::model_for_usb(0x2ca3, 0x4015).unwrap();
+        assert_eq!(m.id(), "dji-mic-mini-2s");
+        assert_eq!((m.interface(), m.alt_setting(), m.bulk_in(), m.bulk_out()), (4, 1, 0x84, 0x04));
+        let mini = crate::models::model_for_usb(0x2ca3, 0x4011).unwrap();
+        assert_eq!((mini.id(), mini.interface(), mini.alt_setting()), ("dji-mic-mini", 6, 0));
+    }
+
+    #[test]
+    fn mic_mini_2s_decodes_like_the_mini_under_its_own_id() {
+        let st = MicMini2S
+            .decode(&DeviceStatus::disconnected(MODEL_ID_2S), &sample_2tx_v2_distinct_tones())
+            .unwrap();
+        assert_eq!(st.model_id, "dji-mic-mini-2s");
+        assert_eq!(st.tx[0].as_ref().unwrap().voice_tone.as_deref(), Some("rich"));
     }
 
     #[test]
