@@ -2,21 +2,25 @@
   import DevicePicto from "./DevicePicto.svelte";
   import BatteryIcon from "./BatteryIcon.svelte";
 
-  let { devices = [], selected = null, onselect } = $props();
+  // `expanded` false = a slim rail of device pictures (the default);
+  // true = the full list with names, serials and batteries.
+  let { devices = [], selected = null, onselect, expanded = true, ontoggle } = $props();
 </script>
 
 <aside
   class="sidebar"
+  class:rail={!expanded}
   onclick={(e) => {
-    /* Clicking anywhere that isn't a device row (the header, gaps between
-       rows, or empty space below the list) deselects the current device. */
-    if (!e.target.closest(".device")) onselect?.(null);
+    /* Clicking anywhere that isn't a device row or the toggle (the header,
+       gaps between rows, or empty space below the list) deselects the
+       current device. */
+    if (!e.target.closest(".device, .toggle")) onselect?.(null);
   }}
 >
-  <div class="sidebar-head">Devices</div>
+  <div class="sidebar-head">{expanded ? "Devices" : ""}</div>
 
   {#if devices.length === 0}
-    <div class="empty">No devices</div>
+    <div class="empty">{expanded ? "No devices" : ""}</div>
   {:else}
     <ul class="device-list">
       {#each devices as d (d.id)}
@@ -25,9 +29,14 @@
             class="device"
             class:active={d.id === selected}
             onclick={() => onselect?.(d.id)}
+            title={expanded ? undefined : `${d.model_name} · ${d.connected ? "Connected" : "Connecting…"}`}
+            aria-label={expanded ? undefined : d.model_name}
           >
             <span class="picto-wrap">
               <DevicePicto pictogram={`${d.pictogram_key}-rx`} size={40} />
+              {#if !expanded}
+                <span class="dot rail-dot" class:connected={d.connected}></span>
+              {/if}
             </span>
             <span class="labels">
               <span class="name">{d.model_name}</span>
@@ -55,16 +64,97 @@
       {/each}
     </ul>
   {/if}
+
+  <button
+    class="toggle"
+    onclick={ontoggle}
+    aria-label={expanded ? "Collapse device bar" : "Expand device bar"}
+    aria-expanded={expanded}
+    title={expanded ? "Collapse" : "Expand"}
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M9 4.5v15" />
+      <path d={expanded ? "M15.5 10l-2 2 2 2" : "M13.5 10l2 2-2 2"} />
+    </svg>
+    {#if expanded}<span>Collapse</span>{/if}
+  </button>
 </aside>
 
 <style>
   .sidebar {
     width: 260px;
+    min-height: 0;
     height: 100%;
     background: var(--bg-panel);
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+  }
+  /* Rail: just the pictures, centered in the 64px bar. */
+  .rail .device-list {
+    padding: 6px 10px;
+    align-items: flex-start;
+  }
+  .rail .device {
+    width: 44px;
+    padding: 1px;
+    justify-content: center;
+  }
+  .rail .labels,
+  .rail .device > .dot {
+    display: none;
+  }
+  .picto-wrap {
+    position: relative;
+  }
+  .rail-dot {
+    position: absolute;
+    right: -2px;
+    bottom: 1px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--bg-panel);
+    box-sizing: content-box;
+  }
+  .rail-dot.connected {
+    box-shadow: none;
+  }
+  .toggle {
+    margin-top: auto;
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 10px;
+    margin-bottom: 10px;
+    height: 32px;
+    min-width: 44px;
+    padding: 0 12px;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .rail .toggle {
+    padding: 0;
+  }
+  .toggle:hover {
+    background: var(--bg-elev);
+    color: var(--text);
+  }
+  .toggle svg {
+    display: block;
+    flex: 0 0 auto;
+  }
+  .device:focus-visible,
+  .toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .sidebar-head {
     padding: 16px 16px 8px;

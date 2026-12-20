@@ -33,7 +33,25 @@
   // one shows up) from "the user deliberately cleared the selection" (leave
   // it cleared until they pick one again).
   let userDeselected = $state(false);
-  let sidebarOpen = $state(true);
+  // The device bar is a slim rail of device pictures by default and expands
+  // to the full list on demand. The choice is remembered per machine.
+  const SIDEBAR_KEY = "djimic.sidebarExpanded";
+  function readSidebarPref() {
+    try {
+      return localStorage.getItem(SIDEBAR_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+  let sidebarOpen = $state(readSidebarPref());
+  function toggleSidebar() {
+    sidebarOpen = !sidebarOpen;
+    try {
+      localStorage.setItem(SIDEBAR_KEY, sidebarOpen ? "1" : "0");
+    } catch {
+      /* not persisted; fine */
+    }
+  }
   let pending = $state({});
   let optimistic = $state({}); // values shown immediately, before the device confirms
   // Per-TX-targeted settings (currently just Voice Tone) don't fit the flat
@@ -163,6 +181,18 @@
     return () => clearInterval(timer);
   });
 
+  // ⌘B / Ctrl+B toggles the device bar, as in most sidebar apps.
+  $effect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   // Keep the maximize/restore icon in sync with the window state.
   $effect(() => {
     refreshMax();
@@ -185,7 +215,13 @@
   {/if}
 
   <div class="topbar" class:mac={isMac} data-tauri-drag-region>
-    <button class="icon-btn" onclick={() => (sidebarOpen = !sidebarOpen)} aria-label="Toggle devices">
+    <button
+      class="icon-btn"
+      onclick={toggleSidebar}
+      aria-label={sidebarOpen ? "Collapse device bar" : "Expand device bar"}
+      aria-expanded={sidebarOpen}
+      title={`${sidebarOpen ? "Collapse" : "Expand"} device bar (${isMac ? "⌘" : "Ctrl+"}B)`}
+    >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
         <path d="M3.5 6h17M3.5 12h17M3.5 18h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       </svg>
@@ -226,7 +262,7 @@
 
   <div class="body">
     <div class="sidebar-wrap" class:open={sidebarOpen}>
-      <Sidebar {devices} {selected} onselect={select} />
+      <Sidebar {devices} {selected} onselect={select} expanded={sidebarOpen} ontoggle={toggleSidebar} />
     </div>
 
     <main class="main">
@@ -445,11 +481,15 @@
     width: 260px;
     overflow: hidden;
     border-right: 1px solid var(--border);
-    transition: width 0.22s ease, border-color 0.22s ease;
+    transition: width 0.22s ease;
   }
   .sidebar-wrap:not(.open) {
-    width: 0;
-    border-right-color: transparent;
+    width: 64px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar-wrap {
+      transition: none;
+    }
   }
   .main {
     flex: 1 1 auto;
